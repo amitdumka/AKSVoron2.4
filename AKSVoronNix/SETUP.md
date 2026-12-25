@@ -2,6 +2,8 @@
 
 Keep `printer.cfg` at the root of the printer's Klipper config directory and copy the `config/` tree alongside it. Back up the Pi's existing configuration first, including any interface includes and saved calibration. The Cartographer CAN UUID is the only required placeholder in these files. The current Cartographer plugin, compatible V4 AIO CAN firmware, and hardware commissioning are also needed.
 
+See [Host setup](HOST_SETUP.md) for the **AKS Voron** KlipperScreen name, Moonraker baseline, and Klipper file and UI settings.
+
 ## Confirmed by the owner
 
 - 350 mm Voron 2.4 R2; Octopus V1 is the only mainboard; BTT SB2240 is the toolhead board.

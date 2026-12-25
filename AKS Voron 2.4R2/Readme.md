@@ -80,3 +80,5 @@ Custom Voron 2.4 R2, 350 mm X/Y with a 340 mm Z software limit selected from Sib
 The root `printer.cfg` loads subsystem files from `config/`. The Octopus and SB2240 UUIDs come from AKSConfig and are listed in [CAN_IDs.md](../AKSVoronNix/CAN_IDs.md). Enter the Cartographer V4 AIO UUID in [config/mcu/can.cfg](../AKSVoronNix/config/mcu/can.cfg). The installation steps and Octopus V1 wiring comparison are in [SETUP.md](../AKSVoronNix/SETUP.md).
 
 See [Macros.md](../AKSVoronNix/Macros.md) for print start and end, pause and resume, filament changes, Nevermore, and StealthBurner lighting.
+
+See [Host setup](../AKSVoronNix/HOST_SETUP.md) for the **AKS Voron** KlipperScreen name, Moonraker baseline, and Klipper UI configuration.
