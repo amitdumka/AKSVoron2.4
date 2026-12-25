@@ -52,6 +52,23 @@ The slicer's start G-code passes the material name to `PRINT_START`, for example
 
 `G32` scan homes, levels the gantry, then scan homes Z again. `PRINT_START` waits for the nozzle to be at or below 140 °C, runs `CARTOGRAPHER_TOUCH_HOME`, scans the bed mesh, then heats the nozzle and draws the prime line. Clean the nozzle before touch. Automatic wiping requires the brush coordinates. [Cartographer print start sequence](https://docs.cartographer3d.com/cartographer-probe/installation-and-setup/software-configuration/print_start-template/)
 
+## Optional sensors
+
+| Feature | Suggested connector | Enable after checking the hardware |
+| --- | --- | --- |
+| Chamber thermistor | **Octopus V1 T0 / PF4**. The bed thermistor stays on TB / PF3. | With power off, connect the two leads of a passive thermistor across the two pins of T0. Match `sensor_type` to its datasheet in [config/sensors/chamber.cfg](config/sensors/chamber.cfg), enable the include in `printer.cfg`, and verify the idle reading against room temperature. The example assumes a 100K NTC with a 3950 curve. |
+| Filament presence | Octopus V1 STOP3 / PG11 | Verify the selected sensor's pin order, supply, logic level and polarity. Enable [filament_runout.cfg](config/sensors/filament_runout.cfg), then use `QUERY_FILAMENT_SENSOR SENSOR=filament_runout` to check both inserted and removed states. |
+| Filament motion | Octopus V1 STOP4 / PG12 | Verify the encoder wiring and output before enabling [filament_motion.cfg](config/sensors/filament_motion.cfg). Set `detection_length` from the encoder's pulse spacing and test feed versus stopped filament before relying on automatic pause. Enable only the detector inputs your sensor supplies. |
+| Hotend fan tachometer | SB2240 tach input **PB15** | Verify the installed fan has a compatible tach signal and confirm the header pinout, voltage and pulses per revolution. A two-wire fan cannot report RPM. Leave the existing PA0 fan output in use if the fan still receives power there. If moving to the full four-wire header, verify its PWM and power wiring before changing the control output. Then enable the tachometer lines in [toolhead.cfg](config/toolhead/toolhead.cfg) and compare `CHECK_HOTEND_FAN` readings with the fan stopped and spinning. |
+
+The optional sensor includes and tachometer settings start disabled. A connected filament detector uses the existing `PAUSE` macro when a fault is detected during a job. RPM reporting does not yet apply an automatic stall shutdown threshold. [Octopus V1 pin definitions](../AKS%20Voron%202.4R2/PrinterConfigs/config/config/mcu_definitions/main/BTT_Octopus.cfg) · [SB2240 V1 sample](https://github.com/bigtreetech/EBB/blob/master/EBB%20SB2240_2209%20CAN/sample-bigtreetech-ebb-sb-canbus-v1.0.cfg) · [Klipper configuration reference](https://www.klipper3d.org/Config_Reference.html#filament-sensors)
+
+Pass `CHAMBER=45 CHAMBER_TIMEOUT=30` to opt in to a chamber wait. The bed supplies the heat. The macro waits before gantry leveling and turns off the heaters and print fans on timeout. The example temperature is adjustable for your build.
+
+## Optional adaptive mesh
+
+The default is the full configured mesh. For a later job, `PRINT_START ADAPTIVE=1` requests Cartographer's native adaptive mesh with a 10 mm margin. The slicer must emit object polygons before `PRINT_START`. Verify the ordering in an exported G-code file before using it. If the macro lacks usable polygons for any object, it runs the full mesh instead. The fixed Y4 prime line stays off for adaptive requests, so check the slicer's priming path separately. [Cartographer mesh parameters](https://docs.cartographer3d.com/cartographer-probe/reference/macros-reference/#bed_mesh_calibrate)
+
 ## Input-shaper commissioning
 
 The input-shaper config uses the ADXL345 on the SB2240 V1. BIGTREETECH's pin map gives the accelerometer chip select as PB12 and the extruder driver's chip select as PA15. Both use the same SPI2 hardware bus. The initial axis map is `z,-y,x` from the BIGTREETECH sample and GeminiAI. Confirm it matches the physical mounting. [BIGTREETECH SB2240 V1 configuration](https://github.com/bigtreetech/EBB/blob/master/EBB%20SB2240_2209%20CAN/sample-bigtreetech-ebb-sb-canbus-v1.0.cfg)
