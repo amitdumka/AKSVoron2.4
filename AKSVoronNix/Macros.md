@@ -2,6 +2,8 @@
 
 The root [printer.cfg](printer.cfg) includes the four files in [config/macros](config/macros). The macros use the existing Klipper fans, StealthBurner LEDs, and Cartographer V4 AIO setup.
 
+See [Macros from older configurations](Dropped_Macros.md) for definitions that were omitted or replaced.
+
 | Command | Function |
 | --- | --- |
 | `G32` | Clears the mesh, homes all axes, runs quad gantry leveling, scan homes Z again, and moves to bed center at Z30. Requires a calibrated Cartographer scan model. |
