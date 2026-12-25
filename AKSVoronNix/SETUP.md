@@ -27,7 +27,7 @@ Keep `printer.cfg` at the root of the printer's Klipper config directory and cop
 - `config/probe/` holds the Cartographer V4 AIO, safe Z homing, and bed mesh.
 - `config/heatbed/` holds the bed heater and temperature sensor.
 - `config/fans/` holds the Nevermore, electronics, exhaust, and Pi fans.
-- `config/macros/` holds the print and G32 macros.
+- `config/macros/` holds print, pause/resume, filament, and accessory controls. See [Macros.md](Macros.md) for commands and notes on merging with existing interface macros.
 - `Specifications.md`: hardware evidence and remaining questions.
 - `CAN_IDs.md`: selected Octopus and SB2240 IDs; Cartographer ID pending.
 

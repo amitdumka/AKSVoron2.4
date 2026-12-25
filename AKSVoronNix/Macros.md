@@ -1,0 +1,28 @@
+# AKS Voron 2.4 R2 macros
+
+The root [printer.cfg](printer.cfg) includes the four files in [config/macros](config/macros). The macros use the existing Klipper fans, StealthBurner LEDs, and Cartographer V4 AIO setup.
+
+| Command | Function |
+| --- | --- |
+| `G32` | Clears the mesh, homes all axes, runs quad gantry leveling, scan homes Z again, and moves to bed center at Z30. Requires a calibrated Cartographer scan model. |
+| `PRINT_START BED=60 EXTRUDER=210 MATERIAL=PLA` | Sets the exhaust speed from the material, heats the bed, runs `G32`, sets Z zero by Cartographer touch, scans a mesh, and heats the nozzle to print temperature. Requires scan and touch calibration and a clean nozzle. |
+| `PRINT_END` | Waits for queued moves to complete, turns off both heaters and the part, exhaust, and Nevermore fans, and clears the mesh. |
+| `PAUSE` | Saves the print position using Klipper's pause command. With all axes homed and at least 2 mm of Z travel available, lifts up to 5 mm and parks at rear center, 10 mm inside the Y limit. The heaters keep their existing targets. |
+| `RESUME` | Checks that the axes are homed and the nozzle is hot. After a park, returns over the saved XY position at clearance height before Klipper restores the print position. |
+| `CANCEL_PRINT` | Cancels through Klipper, turns off both heaters and the part, exhaust, and Nevermore fans, and clears the mesh. It does not move the toolhead. |
+| `M600` | Pauses for a manual filament change. Use the unload, load, and purge commands as needed, then resume. |
+| `LOAD_FILAMENT LENGTH=35` | Feeds filament already inserted into the CW2. The default is 35 mm. |
+| `UNLOAD_FILAMENT LENGTH=45` | Pulls filament back through the CW2. The default is 45 mm. |
+| `PURGE_FILAMENT LENGTH=10` | Extrudes a short amount from the current nozzle position. The default is 10 mm. |
+| `START_FILTER SPEED=0.7` | Runs Nevermore at a fraction from 0 to 1. Omitting `SPEED` runs it at full speed. |
+| `STOP_FILTER` | Stops Nevermore. |
+| `TOOLHEAD_LIGHT LEVEL=0.5` | Sets all three StealthBurner LEDs to white at the given brightness. Use `LEVEL=0` to switch them off. |
+
+## Using the macros
+
+- Have the slicer call `PRINT_START` with the first-layer bed and nozzle temperatures and the material name. Have its end G-code call `PRINT_END`.
+- Heat the nozzle to the filament's extrusion temperature before loading, unloading, or purging. `LENGTH` accepts values greater than 0 and up to 45 mm per call. The filament macros move only the extruder.
+- If you already include Mainsail or Fluidd client macros, keep a single definition of `[pause_resume]`, `PAUSE`, `RESUME`, and `CANCEL_PRINT` across all included files. This config provides its own versions. Preserve the Pi's existing virtual SD card settings when merging.
+- Check rear-center clearance before using pause parking. The nozzle brush needs measured coordinates before automatic wiping can be added.
+
+`_PRINT_CLEANUP` and `_MOVE_FILAMENT` are internal helpers. The parking and filament handling patterns come from AKSConfig and PrinterConfigs. The light control follows the StealthBurner ideas in GeminiAI. [Klipper macro reference](https://www.klipper3d.org/Command_Templates.html)
