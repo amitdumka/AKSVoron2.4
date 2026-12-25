@@ -46,7 +46,7 @@ Keep `printer.cfg` at the root of the printer's Klipper config directory and cop
 
 The slicer's start G-code passes the material name to `PRINT_START`, for example `PRINT_START BED=60 EXTRUDER=210 MATERIAL=PLA`. The starting speeds in `config/macros/print.cfg` are PLA 100%, PETG 60%, TPU/TPE 50%, ABS/ASA/PC/PA/NYLON 10%, and other materials 30%. Check that the fan spins at 10% and raise the low speed if it stalls. `PRINT_END` turns the exhaust off. Manual control uses `SET_FAN_SPEED FAN=exhaust SPEED=...`.
 
-`G32` scan homes, levels the gantry, then scan homes Z again. `PRINT_START` waits for the nozzle to be at or below 140 °C, runs `CARTOGRAPHER_TOUCH_HOME`, scans the bed mesh, then heats the nozzle to print temperature. Clean the nozzle before touch. Automatic wiping requires the brush coordinates. [Cartographer print start sequence](https://docs.cartographer3d.com/cartographer-probe/installation-and-setup/software-configuration/print_start-template/)
+`G32` scan homes, levels the gantry, then scan homes Z again. `PRINT_START` waits for the nozzle to be at or below 140 °C, runs `CARTOGRAPHER_TOUCH_HOME`, scans the bed mesh, then heats the nozzle and draws the prime line. Clean the nozzle before touch. Automatic wiping requires the brush coordinates. [Cartographer print start sequence](https://docs.cartographer3d.com/cartographer-probe/installation-and-setup/software-configuration/print_start-template/)
 
 ## Wiring comparison
 
