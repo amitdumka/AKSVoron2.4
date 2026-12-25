@@ -1,6 +1,6 @@
 # AKS Voron 2.4 R2 configuration setup
 
-These Klipper files are a custom 350 mm starting configuration. They are **not ready to operate the printer** until the machine specific values below are verified. Only copy the contents of this folder to the printer's Klipper config directory after checking the actual wiring.
+Keep `printer.cfg` at the root of the printer's Klipper config directory and copy the `config/` tree alongside it. Back up the Pi's existing configuration first, including any interface includes and saved calibration. The Cartographer CAN UUID is the only required placeholder in these files. The current Cartographer plugin, compatible V4 AIO CAN firmware, and hardware commissioning are also needed.
 
 ## Confirmed by the owner
 
@@ -20,34 +20,44 @@ These Klipper files are a custom 350 mm starting configuration. They are **not r
 
 ## Files
 
-- `printer.cfg`: MCUs, printer limits, includes.
-- `motion.cfg`: X/Y/Z motors, drivers, and physical X/Y endstops.
-- `toolhead.cfg`: SB2240 extruder, PT1000, fans, and LEDs.
-- `cartographer.cfg`: scanner, safe Z homing, mesh.
-- `bed_fans.cfg`: bed heater, Nevermore, electronics fans.
-- `leveling.cfg`: quad gantry leveling points.
-- `macros.cfg`: basic start, end, and G32 macros.
-- `pi_fan.cfg`: Raspberry Pi 3 cooling fan on owner-confirmed Octopus FAN4/PD14; included in `printer.cfg`.
+- `printer.cfg` holds printer limits and includes the subsystem files.
+- `config/mcu/can.cfg` holds all three CAN IDs.
+- `config/motion/` holds the steppers, drivers, endstops, and gantry leveling.
+- `config/toolhead/` holds the SB2240 extruder, PT1000, fans, and LEDs.
+- `config/probe/` holds the Cartographer V4 AIO, safe Z homing, and bed mesh.
+- `config/heatbed/` holds the bed heater and temperature sensor.
+- `config/fans/` holds the Nevermore, electronics, exhaust, and Pi fans.
+- `config/macros/` holds the print and G32 macros.
 - `Specifications.md`: hardware evidence and remaining questions.
 - `CAN_IDs.md`: selected Octopus and SB2240 IDs; Cartographer ID pending.
 
-## Required before Klipper can start
+## Startup and hardware checks before printing
 
-1. The owner confirmed that the Octopus and SB2240 CAN IDs are in AKSConfig: `319319024e88` and `7f4959a3c4f6`. They are recorded in `CAN_IDs.md` and configured in `printer.cfg`. Replace the Cartographer `REPLACE_WITH_CARTOGRAPHER_CAN_UUID` value with its generated ID from this printer. The Cartographer scanner module must be installed on the Klipper host.
+1. Enter the probe's CAN UUID in [config/mcu/can.cfg](config/mcu/can.cfg). The Octopus and SB2240 IDs are already set. On the Raspberry Pi, use the current Cartographer plugin and compatible V4 AIO CAN firmware. [Cartographer Klipper setup](https://docs.cartographer3d.com/cartographer-probe/installation-and-setup/software-configuration/klipper-setup/)
 2. Verify the SB2240 board revision and pin map: X switch PB6, extruder step/dir/enable PD0/PD1/PD2, heater PB13, PT1000 PA3, fans PA1/PA0, and TMC2240 SPI pins. The `AKSConfig` hotend file uses EBB pin names that do not match the SB2240 V1 map in `PrinterConfigs`.
 3. Verify Octopus X/Y TMC2240 chip selects PC4/PD11 and shared SPI PA5/PA7/PA6. The LDO-42STH48-2504AH motor rating is 2.5 A/phase, which is not a command to set Klipper run current to 2.5 A. Tune the draft 0.8 A setting for the drivers, cooling, and machine. Confirm the installed Z drivers are TMC2209 and the Bholonath motor current limit before changing 0.8 A.
 4. The owner confirmed the bed sensor is `ATC Semitec 104GT-2`; check that it reads ambient temperature correctly before heating. Siboor's 350 mm Cartographer config and AKSConfig both assign Octopus PA3 (HE1) to the bed SSR control and PF3 (TB) to the bed sensor; verify the actual wires. An older note lists PA1 for the bed. Check SSR rating, mains wiring, grounding, and fuse.
 5. The owner confirmed the Omron D2F-01L X switch is plugged into SB2240 X STOP / STOP1. The SB2240 V1 map assigns this to PB6, matching the draft. The Omron SS-5GL Y switch connects to Octopus and is mapped to PG9 from AKSConfig/Siboor. Check polarity with `QUERY_ENDSTOPS`, then test each motor direction with small moves and confirm Z motor order before quad gantry leveling.
-6. Measure the Cartographer X/Y offset and complete its touch and scanner calibration. `x_offset: 0` and `y_offset: 21` are copied from AKSConfig and need measurement. Verify the probe reaches all bed mesh and quad gantry points. The Z software limit is 340 mm, matching Siboor's 350 mm config; check clearance before approaching it.
+6. Measure the Cartographer X/Y offsets. The file starts with 0 and 21 mm from AKSConfig. Complete scan calibration before using `G28 Z` or quad gantry leveling, then calibrate touch before testing the print macro. Check probe reach and clearance near the 340 mm Z limit. [Cartographer calibration](https://docs.cartographer3d.com/cartographer-probe/installation-and-setup/software-configuration/touch-calibration/)
 7. Confirm the CW2 motor's current rating from its marking or a reliable datasheet. The seller page says both 0.5 A and 1 A in different sections; the draft uses a provisional 0.45 A TMC2240 run current. Confirm gear fit, nozzle size, hotend fan operation, LED type/count, and fan voltage selectors. Nevermore is FAN0/PA8 and exhaust is FAN3/PD13 according to the owner's diagram. `PRINT_START` sets exhaust speed by `MATERIAL` and `PRINT_END` turns it off. Run heater PID calibration and extruder rotation distance calibration only after sensor readings are plausible.
-8. The owner confirmed the installed 24 V Raspberry Pi cooling fan is plugged into **FAN4** on the Octopus V1, mapped to **PD14**. FAN4 is next to exhaust FAN3 in the numbered outputs. Set FAN4's voltage selector to 24 V and check polarity with power disconnected. `[include pi_fan.cfg]` is enabled in `printer.cfg` for host temperature control. The attached Siboor wiring diagram labels its mainboard **Octopus Pro (446)**, so use the labels printed on the actual Octopus V1 when locating FAN4.
+8. The installed 24 V Raspberry Pi cooling fan uses Octopus V1 FAN4/PD14. Check the 24 V selector and polarity with power disconnected. The host temperature fan is enabled in `printer.cfg`.
 
 ## Exhaust material profiles
 
-The slicer's start G-code must pass the material name as `MATERIAL` to `PRINT_START`, for example `PRINT_START BED=60 EXTRUDER=210 MATERIAL=PLA`. Profile speeds in `macros.cfg` are starting values, not a universal standard: PLA 100%, PETG 60%, TPU/TPE 50%, ABS/ASA/PC/PA/NYLON 10%, and unrecognized materials 30%. Check that the exhaust fan actually spins at 10%; raise the low speed if it stalls. For enclosed materials, adjust exhaust and filtration to your chamber temperature and ventilation setup. `PRINT_END` turns the exhaust off. Manual `SET_FAN_SPEED FAN=exhaust SPEED=...` remains available.
+The slicer's start G-code passes the material name to `PRINT_START`, for example `PRINT_START BED=60 EXTRUDER=210 MATERIAL=PLA`. The starting speeds in `config/macros/print.cfg` are PLA 100%, PETG 60%, TPU/TPE 50%, ABS/ASA/PC/PA/NYLON 10%, and other materials 30%. Check that the fan spins at 10% and raise the low speed if it stalls. `PRINT_END` turns the exhaust off. Manual control uses `SET_FAN_SPEED FAN=exhaust SPEED=...`.
 
-`G32` switches off the nozzle heater and waits for the nozzle to be at or below 140 °C before Cartographer touch homing. `PRINT_START` heats the nozzle to print temperature only after gantry leveling and bed mesh. Remove any filament ooze from the nozzle before touch probing. The installed brush's coordinates are not yet known, so no automatic wipe movement has been added.
+`G32` scan homes, levels the gantry, then scan homes Z again. `PRINT_START` waits for the nozzle to be at or below 140 °C, runs `CARTOGRAPHER_TOUCH_HOME`, scans the bed mesh, then heats the nozzle to print temperature. Clean the nozzle before touch. Automatic wiping requires the brush coordinates. [Cartographer print start sequence](https://docs.cartographer3d.com/cartographer-probe/installation-and-setup/software-configuration/print_start-template/)
 
-## Source choices
+## Wiring comparison
 
-`AKSConfig` and Siboor's `[Cartographer]350 Model VORON 2.4 AUG.cfg` agree on Octopus PA3/PF3 bed pins, X/Y motor pins and TMC2240 SPI pins, and Z motor pins. `PrinterConfigs` supplied the SB2240 V1 pin map because Siboor's EBB `gpio` pin names do not describe this board. `GeminiAI` supplied the PT1000 direct input option. The old BTT Eddy configuration and sensorless homing sections are excluded because the owner confirmed Cartographer and physical switches.
+The Siboor diagram shows an Octopus Pro and an RP2040 EBB. Use the printed connector labels and jumper settings for your Octopus V1 and STM32 SB2240 V1. The Octopus motor sockets 0–5 and their step, direction, enable, and driver pins match the Siboor 350 mm Cartographer config. [BIGTREETECH Octopus V1](https://github.com/bigtreetech/docs/blob/master/docs/Octopus.md)
+
+| Connection | Octopus V1 | Reference |
+| --- | --- | --- |
+| Bed SSR control and bed thermistor | HE1 / PA3 and TB / PF3 | Siboor 350 mm config and AKSConfig |
+| Y endstop | STOP1 / PG9 | Siboor 350 mm config and AKSConfig |
+| Nevermore and controller fans | FAN0 / PA8, FAN1 / PE5, FAN2 / PD12 | Siboor wiring and Octopus V1 pin map |
+| Exhaust | FAN3 / PD13 | Siboor wiring and Octopus V1 pin map |
+| 24 V Raspberry Pi 3 fan | FAN4 / PD14 | Added on this build |
+
+The SB2240 uses X STOP / PB6, hotend heater PB13, part fan PA1, hotend fan PA0, and RGB PD3. The draft uses the **TH0 / PA3 direct PT1000 input**. Check the physical connector before heating. If the sensor is on the optional MAX31865 header, the config needs the MAX31865 settings instead. [BIGTREETECH SB2240 V1 sample](https://github.com/bigtreetech/EBB/blob/master/EBB%20SB2240_2209%20CAN/sample-bigtreetech-ebb-sb-canbus-v1.0.cfg)

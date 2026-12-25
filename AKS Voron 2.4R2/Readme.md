@@ -63,7 +63,7 @@ Custom Voron 2.4 R2, 350 mm X/Y with a 340 mm Z software limit selected from Sib
 - Nevermore filter is installed. The draft config assigns its fan to Octopus PA8, matching AKSConfig and Siboor; confirm the actual connector.
 - Both electronics controller fans are installed on Octopus FAN1/PE5 and FAN2/PD12, as confirmed by the owner.
 - Exhaust fan is installed as shown in the Siboor diagram: Octopus FAN3 / PD13. `PRINT_START` sets its speed from the slicer's `MATERIAL` value: PLA 100%, PETG 60%, TPU/TPE 50%, ABS/ASA/PC/PA/NYLON 10%, and unknown materials 30%. These are adjustable starting values. `PRINT_END` turns it off. The slicer must send `MATERIAL`, such as `PRINT_START BED=60 EXTRUDER=210 MATERIAL=PLA`.
-- A 24 V Raspberry Pi cooling fan is installed on **Octopus V1 FAN4 (PD14)**, next to exhaust FAN3 (owner confirmed). Set FAN4's voltage selector to 24 V and confirm polarity. [`pi_fan.cfg`](../AKSVoronNix/pi_fan.cfg) is included for Pi 3 host temperature control.
+- A 24 V Raspberry Pi cooling fan is installed on **Octopus V1 FAN4 (PD14)**, next to exhaust FAN3 (owner confirmed). Set FAN4's voltage selector to 24 V and confirm polarity. [`pi_fan.cfg`](../AKSVoronNix/config/fans/pi_fan.cfg) is included for Pi 3 host temperature control.
 - The attached Siboor wiring diagram shows an **Octopus Pro (446)**. Follow connector labels on the actual Octopus V1 for this printer.
 
 ## Controller Boards
@@ -77,4 +77,4 @@ Custom Voron 2.4 R2, 350 mm X/Y with a 340 mm Z software limit selected from Sib
 
 ## Configuration
 
-Read [`../AKSVoronNix/SETUP.md`](../AKSVoronNix/SETUP.md) before installing the config. The folder contains `printer.cfg` and separate motion, toolhead, probe, heater, leveling, and macro files. Octopus and SB2240 UUIDs come from AKSConfig and are listed in [`CAN_IDs.md`](../AKSVoronNix/CAN_IDs.md). The Cartographer UUID remains pending. Check the wiring and calibrations listed there before starting Klipper or moving the printer.
+The root `printer.cfg` loads subsystem files from `config/`. The Octopus and SB2240 UUIDs come from AKSConfig and are listed in [CAN_IDs.md](../AKSVoronNix/CAN_IDs.md). Enter the Cartographer V4 AIO UUID in [config/mcu/can.cfg](../AKSVoronNix/config/mcu/can.cfg). The installation steps and Octopus V1 wiring comparison are in [SETUP.md](../AKSVoronNix/SETUP.md).
