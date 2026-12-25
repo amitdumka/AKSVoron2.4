@@ -22,7 +22,7 @@ Keep `printer.cfg` at the root of the printer's Klipper config directory and cop
 
 - `printer.cfg` holds printer limits and includes the subsystem files.
 - `config/mcu/can.cfg` holds all three CAN IDs.
-- `config/motion/` holds the steppers, drivers, endstops, and gantry leveling.
+- `config/motion/` holds the steppers, drivers, endstops, gantry leveling, and resonance test settings.
 - `config/toolhead/` holds the SB2240 extruder, PT1000, fans, and LEDs.
 - `config/probe/` holds the Cartographer V4 AIO, safe Z homing, and bed mesh.
 - `config/heatbed/` holds the bed heater and temperature sensor.
@@ -46,7 +46,19 @@ Keep `printer.cfg` at the root of the printer's Klipper config directory and cop
 
 The slicer's start G-code passes the material name to `PRINT_START`, for example `PRINT_START BED=60 EXTRUDER=210 MATERIAL=PLA`. The starting speeds in `config/macros/print.cfg` are PLA 100%, PETG 60%, TPU/TPE 50%, ABS/ASA/PC/PA/NYLON 10%, and other materials 30%. Check that the fan spins at 10% and raise the low speed if it stalls. `PRINT_END` turns the exhaust off. Manual control uses `SET_FAN_SPEED FAN=exhaust SPEED=...`.
 
+`PRINT_START` starts Nevermore for ABS, ASA, PC, PA, and nylon. After the bed reaches temperature, ABS and ASA default to a 10-minute soak before gantry leveling. Set `BED_SOAK` in minutes to override it, including `BED_SOAK=0` to skip it. Print end, cancel, and the 30-minute idle timeout switch off heaters and print fans. The hotend and Pi cooling fans keep their automatic controls.
+
 `G32` scan homes, levels the gantry, then scan homes Z again. `PRINT_START` waits for the nozzle to be at or below 140 °C, runs `CARTOGRAPHER_TOUCH_HOME`, scans the bed mesh, then heats the nozzle and draws the prime line. Clean the nozzle before touch. Automatic wiping requires the brush coordinates. [Cartographer print start sequence](https://docs.cartographer3d.com/cartographer-probe/installation-and-setup/software-configuration/print_start-template/)
+
+## Input-shaper commissioning
+
+The input-shaper config uses the ADXL345 on the SB2240 V1. BIGTREETECH's pin map gives the accelerometer chip select as PB12 and the extruder driver's chip select as PA15. Both use the same SPI2 hardware bus. The initial axis map is `z,-y,x` from the BIGTREETECH sample and GeminiAI. Confirm it matches the physical mounting. [BIGTREETECH SB2240 V1 configuration](https://github.com/bigtreetech/EBB/blob/master/EBB%20SB2240_2209%20CAN/sample-bigtreetech-ebb-sb-canbus-v1.0.cfg)
+
+1. After Klipper connects to the configured MCUs, run `CHECK_ADXL` with the toolhead stationary. Expect one axis to measure roughly 9,800 mm/s² in magnitude under gravity, with the mapped Z axis dominant. Confirm X and Y by checking the mounting orientation. Check the noise reading before starting a sweep.
+2. After endstop, motor direction, and Cartographer scan checks, home the machine and clear the bed. Run `CALIBRATE_SHAPER AXIS=X` and `CALIBRATE_SHAPER AXIS=Y` separately for the first calibration. The test point is X175 Y175 Z20. The initial sweep uses 5–120 Hz at 25 mm/s² per Hz. Stop the test if motion looks abnormal.
+3. Review the recommendations for both axes and use `SAVE_CONFIG` to record the measured values and restart Klipper. Compare the acceleration recommendations with your configured `max_accel`. Saving the shaper results does not change that limit.
+
+The repository contains the sensor and test settings. Measured frequencies and live ADXL345 results are pending. [Klipper resonance measurement guide](https://www.klipper3d.org/Measuring_Resonances.html)
 
 ## Wiring comparison
 
