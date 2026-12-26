@@ -1,0 +1,12 @@
+This script can finish the job once the probe is on the CAN bus. To do it by hand
+later (for example after a power cycle), run:
+
+/home/pi/klippy-env/bin/python /home/pi/klipper/lib/katapult/flashtool.py -i can0 -f /home/pi/cartographer_firmware/firmware/v4/firmware/6.3.0/CartographerV4_6.3.0_CAN_1M_full_8kib_offset.bin -u 5af4f2cf6ba3
+
+Then replace the probe's serial: line in your Klipper config with:
+
+canbus_uuid: 5af4f2cf6ba3
+
+-------------------------------------------------------------
+
+Press Enter when the probe is connected via CAN to flash it now, or type q to finish by hand later:
