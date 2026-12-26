@@ -1,6 +1,6 @@
 # AKS Voron 2.4 R2 configuration setup
 
-Keep `printer.cfg` at the root of the printer's Klipper config directory and copy the `config/` tree alongside it. Back up the Pi's existing configuration first, including any interface includes and saved calibration. The Cartographer CAN UUID is the only required placeholder in these files. The current Cartographer plugin, compatible V4 AIO CAN firmware, and hardware commissioning are also needed.
+Keep `printer.cfg` at the root of the printer's Klipper config directory and copy the `config/` tree alongside it. Back up the Pi's existing configuration first, including any interface includes and saved calibration. The Cartographer is configured with its USB serial path detected on the Pi at 192.168.11.73. The Octopus and SB2240 remain configured for CAN and must be connected before Klipper can become ready. The current Cartographer plugin, compatible V4 AIO USB firmware, and hardware commissioning are also needed.
 
 See [Host setup](HOST_SETUP.md) for the **AKS Voron** KlipperScreen name, Moonraker baseline, and Klipper file and UI settings.
 
@@ -35,7 +35,7 @@ See [Host setup](HOST_SETUP.md) for the **AKS Voron** KlipperScreen name, Moonra
 
 ## Startup and hardware checks before printing
 
-1. Enter the probe's CAN UUID in [config/mcu/can.cfg](config/mcu/can.cfg). The Octopus and SB2240 IDs are already set. On the Raspberry Pi, use the current Cartographer plugin and compatible V4 AIO CAN firmware. [Cartographer Klipper setup](https://docs.cartographer3d.com/cartographer-probe/installation-and-setup/software-configuration/klipper-setup/)
+1. Verify the probe USB serial path in [config/mcu/can.cfg](config/mcu/can.cfg). The Octopus and SB2240 CAN IDs are already set. Configure the CAN interface after identifying the actual adapter and bus bitrate. On the Raspberry Pi, use the current Cartographer plugin and compatible V4 AIO USB firmware. [Cartographer Klipper setup](https://docs.cartographer3d.com/cartographer-probe/installation-and-setup/software-configuration/klipper-setup/)
 2. Verify the SB2240 board revision and pin map: X switch PB6, extruder step/dir/enable PD0/PD1/PD2, heater PB13, PT1000 PA3, fans PA1/PA0, and TMC2240 SPI pins. The `AKSConfig` hotend file uses EBB pin names that do not match the SB2240 V1 map in `PrinterConfigs`.
 3. Verify Octopus X/Y TMC2240 chip selects PC4/PD11 and shared SPI PA5/PA7/PA6. The LDO-42STH48-2504AH motor rating is 2.5 A/phase, which is not a command to set Klipper run current to 2.5 A. Tune the draft 0.8 A setting for the drivers, cooling, and machine. Confirm the installed Z drivers are TMC2209 and the Bholonath motor current limit before changing 0.8 A.
 4. The owner confirmed the bed sensor is `ATC Semitec 104GT-2`; check that it reads ambient temperature correctly before heating. Siboor's 350 mm Cartographer config and AKSConfig both assign Octopus PA3 (HE1) to the bed SSR control and PF3 (TB) to the bed sensor; verify the actual wires. An older note lists PA1 for the bed. Check SSR rating, mains wiring, grounding, and fuse.

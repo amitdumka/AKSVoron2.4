@@ -52,5 +52,11 @@ This profile takes one frame every **30 seconds** during a print and automatical
 
 - KlipperScreen lists **AKS Voron** and can reach Moonraker.
 - Moonraker connects to Klipper and shows the configured G-code folder. Review the logs if either service reports an error.
-- The Cartographer CAN UUID in [config/mcu/can.cfg](config/mcu/can.cfg) still needs the installed device's ID. Follow the [commissioning checks](SETUP.md#startup-and-hardware-checks-before-printing) before using printer movement or heating controls.
+- The Cartographer USB serial path in [config/mcu/can.cfg](config/mcu/can.cfg) matches the probe detected on the Pi. The Octopus and SB2240 CAN interface still needs the connected printer hardware. Follow the [commissioning checks](SETUP.md#startup-and-hardware-checks-before-printing) before using printer movement or heating controls.
 - Automatic nozzle wiping still needs the installed brush coordinates. Remote access and video checks require no printer motion, heating, or print job.
+
+## AKS touchscreen controls and updates
+
+Merge [aks-updates.conf](host/aks-updates.conf) through an include in the active Moonraker configuration to manage KlipperScreen, Crowsnest, timelapse, Cartographer and Mainsail updates. The Cartographer firmware repository update downloads firmware files and does not flash a device.
+
+The KlipperScreen template adds an AKS Voron menu for macros, console, endstops, homing and leveling, parking, filament, fans, lights and input shaping. The macro panel provides parameter fields, including filament length. The print menu also links to the macro panel. These controls require Klipper to be ready, with the controllers connected and the printer commissioned.
