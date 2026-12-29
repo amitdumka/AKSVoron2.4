@@ -1,5 +1,7 @@
 # AKS Voron 2.4
 
+**Resume from [the current handoff](../AKSVoronNix/RESUME_AT_HOME.md).** Keep the suspect SB2240/SB0000 boards unpowered. The physical Pi display is still white and power/display diagnosis remains pending. The configuration below records the earlier commissioning state.
+
 Custom Voron 2.4 R2, 350 mm X/Y with a 340 mm Z software limit selected from Siboor's 350 mm configuration, using parts from several vendors. The Siboor Voron 2.4 August release is a reference for the build; the installed parts and wiring below define this printer. The new Klipper configuration is in [`../AKSVoronNix`](../AKSVoronNix/SETUP.md).
 
 ## Part List of Major Components
@@ -41,14 +43,14 @@ Custom Voron 2.4 R2, 350 mm X/Y with a 340 mm Z software limit selected from Sib
 ### Toolhead Board: SB2240
 
 - BIGTREETECH EBB SB2209/SB2240 CAN V1.0 for Voron StealthBurner, purchased option **EBB 2240**, SKU **BTT-CAN2240-V1**.
-- Connected by CAN. The exact CAN UUID and board revision must be verified on the printer.
+- Connected by CAN at 1 Mbit/s, verified UUID `3ecfebf09431`, application Klipper `v0.14.0-20-g57330fa0`. USB DFU identity is `0483:df11`, serial `2050394B5542`. The current application uses no bootloader offset. See the [firmware and resume notes](../AKSVoronNix/FIRMWARE_AND_RESUME.md).
 - Existing files contain mixed SB2209/SB2240 pin names; the new configuration uses the SB2240 V1 pin map.
 - [Stealthburner RGBW LED Set](https://dc3d.in/shop/voron-v2-4-parts/stealthburner-rgbw-led-set/). Siboor's 350 mm config uses three LEDs in GRBW order; the new SB2240 config maps them to PD3. Check the physical count and wiring.
 
 ### Bed Leveling
 
 - [Cartographer Probe V4 AIO USB & CAN](https://dc3d.in/shop/voron-v2-4-parts/cartographer-probe-v4-aio-usb-can/), connected by **CAN** and used for touch Z homing, gantry leveling, and bed mesh.
-- The product ships with USB firmware by default, so confirm that this unit has CAN firmware before using the CAN configuration.
+- The current probe runs CAN application `CARTOGRAPHER 6.3.0`, verified UUID `5af4f2cf6ba3`. Its former USB serial path is recorded for historical identification in [CAN_IDs.md](../AKSVoronNix/CAN_IDs.md).
 - A separate [silicone nozzle brush, Type 1](https://dc3d.in/shop/voron-v2-4-parts/silicone-nozzle-brush-for-bambu-a1-a1-mini-3d-printer/?attribute_model=Type+1) was purchased for cleaning. Measure its installed position before adding a cleaning macro.
 - The older BIGTREETECH Eddy probe files are superseded by this part.
 
@@ -70,14 +72,14 @@ Custom Voron 2.4 R2, 350 mm X/Y with a 340 mm Z software limit selected from Sib
 
 | Role | Board / connection | Remaining setup |
 | --- | --- | --- |
-| Main controller | BIGTREETECH Octopus V1, the only mainboard | Owner confirmed CAN UUID `319319024e88` on `can0`. An older PrinterConfigs value `9eebd89dce01` is superseded. Confirm SPI wiring and bed SSR control pin. |
-| Host computer | Raspberry Pi 3 | Host for Klipper and `temperature_host` sensing; exact Pi 3 variant and CAN adapter are not yet recorded. |
-| Toolhead controller | BIGTREETECH EBB SB2240 CAN V1.0 | AKSConfig records CAN UUID `7f4959a3c4f6`; confirm connector assignments. |
-| Probe controller | Cartographer V4 AIO on CAN | Confirm CAN firmware, CAN UUID, and measured X/Y offsets. |
+| Main controller | BIGTREETECH Octopus V1, STM32F446 | Verified CAN UUID `9eebd89dce01`, Klipper `v0.14.0-20-g57330fa0`. Provides the Pi USB-to-CAN bridge at 1 Mbit/s. Historical UUID `319319024e88` is superseded. |
+| Host computer | Raspberry Pi 3 | `192.168.11.73`, hostname `AKSVoron`, SSH user `pi`. Debian 12 Bookworm, kernel `6.12.119+rpt-rpi-v8`, original 7-inch DSI display at 800×480. |
+| Toolhead controller | BIGTREETECH EBB SB2240 CAN V1.0 | Verified CAN UUID `3ecfebf09431`, Klipper `v0.14.0-20-g57330fa0`. Historical UUID `7f4959a3c4f6` is superseded. |
+| Probe controller | Cartographer V4 AIO on CAN | Verified CAN UUID `5af4f2cf6ba3`, application `CARTOGRAPHER 6.3.0`. Installed offsets and calibration remain pending. |
 
 ## Configuration
 
-The root `printer.cfg` loads subsystem files from `config/`. The Octopus and SB2240 UUIDs come from AKSConfig and are listed in [CAN_IDs.md](../AKSVoronNix/CAN_IDs.md). Enter the Cartographer V4 AIO UUID in [config/mcu/can.cfg](../AKSVoronNix/config/mcu/can.cfg). The installation steps and Octopus V1 wiring comparison are in [SETUP.md](../AKSVoronNix/SETUP.md).
+The active [AKSVoronNix/printer.cfg](../AKSVoronNix/printer.cfg) loads its subsystem files from `config/`. The three live CAN IDs and USB recovery identities are in [CAN_IDs.md](../AKSVoronNix/CAN_IDs.md). Use [FIRMWARE_AND_RESUME.md](../AKSVoronNix/FIRMWARE_AND_RESUME.md) to resume from the verified firmware state and current extruder ADC fault. Both controller firmware versions match the Pi, and all three MCUs connect. The photo identified the four-pin RTD socket. The config now uses two-wire PT1000 through MAX31865 on PA4 / SPI1. The pending check is the two-wire PT1000 selector positions and sensor continuity because MAX31865 reports a disconnected RTD input. No heating or movement tests have been performed. Installation and wiring checks are in [SETUP.md](../AKSVoronNix/SETUP.md).
 
 See [Macros.md](../AKSVoronNix/Macros.md) for print start and end, pause and resume, filament changes, Nevermore, and StealthBurner lighting.
 

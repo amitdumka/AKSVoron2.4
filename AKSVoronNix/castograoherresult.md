@@ -1,3 +1,7 @@
+# Historical Cartographer flashing transcript
+
+The following terminal note is retained as historical evidence. As verified on 29 December 2026, UUID `5af4f2cf6ba3` runs `CARTOGRAPHER 6.3.0` on CAN. Flashing is complete. Use [CAN_IDs.md](CAN_IDs.md) and [FIRMWARE_AND_RESUME.md](FIRMWARE_AND_RESUME.md) for current state and the next task.
+
 This script can finish the job once the probe is on the CAN bus. To do it by hand
 later (for example after a power cycle), run:
 

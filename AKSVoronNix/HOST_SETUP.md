@@ -1,5 +1,7 @@
 # AKS Voron host setup
 
+**Current stop point** — Read [RESUME_AT_HOME.md](RESUME_AT_HOME.md) before hardware work. The SB2240/SB0000 assembly is suspected damaged and must remain unpowered. The Pi display remains white with recurring undervoltage. Firmware and identity records below describe previously verified devices.
+
 These files assume Klipper, Moonraker, and KlipperScreen are installed on the same Raspberry Pi 3. A Mainsail or Fluidd browser interface can use the Pi's existing reverse proxy. Keep backups of the active config files, any saved Klipper calibration, and Moonraker database before merging.
 
 | Repository file | Where it goes | Purpose |
@@ -52,7 +54,7 @@ This profile takes one frame every **30 seconds** during a print and automatical
 
 - KlipperScreen lists **AKS Voron** and can reach Moonraker.
 - Moonraker connects to Klipper and shows the configured G-code folder. Review the logs if either service reports an error.
-- The Cartographer USB serial path in [config/mcu/can.cfg](config/mcu/can.cfg) matches the probe detected on the Pi. The Octopus and SB2240 CAN interface still needs the connected printer hardware. Follow the [commissioning checks](SETUP.md#startup-and-hardware-checks-before-printing) before using printer movement or heating controls.
+- All three MCU application connections were verified on CAN at 1 Mbit/s. The former Cartographer USB path is historical. Klipper currently shuts down on the extruder temperature input. Resume with [FIRMWARE_AND_RESUME.md](FIRMWARE_AND_RESUME.md), then complete the [commissioning checks](SETUP.md#startup-and-hardware-checks-before-printing).
 - Automatic nozzle wiping still needs the installed brush coordinates. Remote access and video checks require no printer motion, heating, or print job.
 
 ## AKS touchscreen controls and updates

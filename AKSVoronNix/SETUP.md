@@ -1,6 +1,8 @@
 # AKS Voron 2.4 R2 configuration setup
 
-Keep `printer.cfg` at the root of the printer's Klipper config directory and copy the `config/` tree alongside it. Back up the Pi's existing configuration first, including any interface includes and saved calibration. The Cartographer is configured with its USB serial path detected on the Pi at 192.168.11.73. The Octopus and SB2240 remain configured for CAN and must be connected before Klipper can become ready. The current Cartographer plugin, compatible V4 AIO USB firmware, and hardware commissioning are also needed.
+**Current stop point** — Read [RESUME_AT_HOME.md](RESUME_AT_HOME.md) before hardware work. The SB2240/SB0000 assembly is suspected damaged and must remain unpowered. The Pi display remains white with recurring undervoltage. Firmware and identity records below describe previously verified devices.
+
+Keep `printer.cfg` at the root of the printer config directory and copy `config/` alongside it. Back up the active Pi configuration and saved calibration first. All three MCUs currently use CAN at 1 Mbit/s through the Octopus USB-to-CAN bridge. The verified IDs are in [CAN_IDs.md](CAN_IDs.md). The firmware updates are complete, but printing remains blocked by the extruder temperature input. Read [the resume notes](FIRMWARE_AND_RESUME.md) before commissioning.
 
 See [Host setup](HOST_SETUP.md) for the **AKS Voron** KlipperScreen name, Moonraker baseline, and Klipper file and UI settings.
 
@@ -35,7 +37,7 @@ See [Host setup](HOST_SETUP.md) for the **AKS Voron** KlipperScreen name, Moonra
 
 ## Startup and hardware checks before printing
 
-1. Verify the probe USB serial path in [config/mcu/can.cfg](config/mcu/can.cfg). The Octopus and SB2240 CAN IDs are already set. Configure the CAN interface after identifying the actual adapter and bus bitrate. On the Raspberry Pi, use the current Cartographer plugin and compatible V4 AIO USB firmware. [Cartographer Klipper setup](https://docs.cartographer3d.com/cartographer-probe/installation-and-setup/software-configuration/klipper-setup/)
+1. Verify the three CAN IDs in [config/mcu/can.cfg](config/mcu/can.cfg) against [CAN_IDs.md](CAN_IDs.md). All three were connected on 29 December 2026. Keep `can0` at 1 Mbit/s and use the current Cartographer plugin. Resolve the recorded extruder sensor fault before heating or motion. Firmware offsets and USB recovery identities are in [FIRMWARE_AND_RESUME.md](FIRMWARE_AND_RESUME.md).
 2. Verify the SB2240 board revision and pin map: X switch PB6, extruder step/dir/enable PD0/PD1/PD2, heater PB13, PT1000 PA3, fans PA1/PA0, and TMC2240 SPI pins. The `AKSConfig` hotend file uses EBB pin names that do not match the SB2240 V1 map in `PrinterConfigs`.
 3. Verify Octopus X/Y TMC2240 chip selects PC4/PD11 and shared SPI PA5/PA7/PA6. The LDO-42STH48-2504AH motor rating is 2.5 A/phase, which is not a command to set Klipper run current to 2.5 A. Tune the draft 0.8 A setting for the drivers, cooling, and machine. Confirm the installed Z drivers are TMC2209 and the Bholonath motor current limit before changing 0.8 A.
 4. The owner confirmed the bed sensor is `ATC Semitec 104GT-2`; check that it reads ambient temperature correctly before heating. Siboor's 350 mm Cartographer config and AKSConfig both assign Octopus PA3 (HE1) to the bed SSR control and PF3 (TB) to the bed sensor; verify the actual wires. An older note lists PA1 for the bed. Check SSR rating, mains wiring, grounding, and fuse.
@@ -91,4 +93,4 @@ The Siboor diagram shows an Octopus Pro and an RP2040 EBB. Use the printed conne
 | Exhaust | FAN3 / PD13 | Siboor wiring and Octopus V1 pin map |
 | 24 V Raspberry Pi 3 fan | FAN4 / PD14 | Added on this build |
 
-The SB2240 uses X STOP / PB6, hotend heater PB13, part fan PA1, hotend fan PA0, and RGB PD3. The draft uses the **TH0 / PA3 direct PT1000 input**. Check the physical connector before heating. If the sensor is on the optional MAX31865 header, the config needs the MAX31865 settings instead. [BIGTREETECH SB2240 V1 sample](https://github.com/bigtreetech/EBB/blob/master/EBB%20SB2240_2209%20CAN/sample-bigtreetech-ebb-sb-canbus-v1.0.cfg)
+The SB2240 uses X STOP / PB6, hotend heater PB13, part fan PA1, hotend fan PA0, and RGB PD3. The owner photo identified two sensor wires in the four-pin RTD socket. The active hotend sensor config uses **MAX31865 / PA4 / SPI1** with PT1000 nominal resistance 1000 ohms, reference resistance 4300 ohms, and two wires. The latest startup reports a disconnected RTD input. Verify selectors 1 ON, 2 ON, 3 OFF, 4 ON and sensor continuity before heating. [BIGTREETECH SB2240 V1 sample](https://github.com/bigtreetech/EBB/blob/master/EBB%20SB2240_2209%20CAN/sample-bigtreetech-ebb-sb-canbus-v1.0.cfg)
