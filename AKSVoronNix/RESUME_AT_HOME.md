@@ -10,6 +10,8 @@ The Raspberry Pi remains reachable at `192.168.11.73` on the printer's local net
 
 ## Display fault remains unresolved
 
+Use [POWER_CHECK.md](POWER_CHECK.md) for multimeter measurement points and Pi power wiring checks.
+
 The original 7-inch Raspberry Pi DSI panel shows white. KlipperScreen runs and an X11 screenshot shows the normal interface at 800×480. Restarting KlipperScreen and cycling the DSI output did not restore the physical picture.
 
 The Pi repeatedly reported active undervoltage, `throttled=0x50005`. Reducing backlight brightness from 255 to 128 temporarily cleared the active flags, but undervoltage returned and the panel stayed white. That brightness adjustment was temporary, with no persistent boot brightness change. The owner reports a 5 A buck converter; its current rating does not establish stable voltage at the Pi.
