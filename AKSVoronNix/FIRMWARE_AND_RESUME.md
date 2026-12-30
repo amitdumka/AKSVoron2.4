@@ -1,5 +1,7 @@
 # Firmware and resume notes
 
+**Update, 30 December 2026** — See [MAINTENANCE_MODE.md](MAINTENANCE_MODE.md) for the current active profile. The hotend sensor works as PT1000 on Octopus T0/PF4. Klipper reaches ready with only the Octopus loaded, with no heater or motor objects. EBB36 Gen 2 CAN has been ordered and its template is disabled pending identification. The SB2240 remains burnt and disconnected.
+
 Firmware versions were verified on the live printer on 29 December 2026, followed by sensor and hardware diagnostics. **Read [RESUME_AT_HOME.md](RESUME_AT_HOME.md) first.** Subsequent excessive IC heating and loss of LEDs indicate a suspected SB2240/SB0000 electrical fault. Keep those boards unpowered. The physical display remains white with recurring Pi undervoltage. The firmware record below predates that hardware failure.
 
 ## Host

@@ -1,5 +1,7 @@
 # AKS Voron 2.4 R2 configuration setup
 
+**Active profile, 30 December 2026** — `printer.cfg` now selects [Octopus-only maintenance](MAINTENANCE_MODE.md). The full old configuration is preserved in `printer-sb2240-reference.cfg` and is not enabled. Read the maintenance guide before following the historical full-printer commissioning steps below.
+
 **Current stop point** — Read [RESUME_AT_HOME.md](RESUME_AT_HOME.md) before hardware work. The SB2240/SB0000 assembly is suspected damaged and must remain unpowered. The Pi display remains white with recurring undervoltage. Firmware and identity records below describe previously verified devices.
 
 Keep `printer.cfg` at the root of the printer config directory and copy `config/` alongside it. Back up the active Pi configuration and saved calibration first. All three MCUs currently use CAN at 1 Mbit/s through the Octopus USB-to-CAN bridge. The verified IDs are in [CAN_IDs.md](CAN_IDs.md). The firmware updates are complete, but printing remains blocked by the extruder temperature input. Read [the resume notes](FIRMWARE_AND_RESUME.md) before commissioning.
@@ -10,7 +12,7 @@ See [Host setup](HOST_SETUP.md) for the **AKS Voron** KlipperScreen name, Moonra
 
 - 350 mm Voron 2.4 R2; Octopus V1 is the only mainboard; BTT SB2240 is the toolhead board.
 - Cartographer on CAN with touch Z homing; physical X and Y endstop switches.
-- LDO-42STH48-2504AH A/B motors with TMC2240 drivers; Bholonath Z motors.
+- LDO-42STH48-2504AH A/B motors with TMC2209 drivers; Bholonath Z motors.
 - Phaetus Dragon normal flow hotend with PT1000 sensor.
 - CW2 extruder with novo3D 36 mm round NEMA 14 motor, SKU G4 004, and integrated 10 tooth gear.
 - X Omron D2F-01L and Y Omron SS-5GL physical endstop switches.
@@ -39,7 +41,7 @@ See [Host setup](HOST_SETUP.md) for the **AKS Voron** KlipperScreen name, Moonra
 
 1. Verify the three CAN IDs in [config/mcu/can.cfg](config/mcu/can.cfg) against [CAN_IDs.md](CAN_IDs.md). All three were connected on 29 December 2026. Keep `can0` at 1 Mbit/s and use the current Cartographer plugin. Resolve the recorded extruder sensor fault before heating or motion. Firmware offsets and USB recovery identities are in [FIRMWARE_AND_RESUME.md](FIRMWARE_AND_RESUME.md).
 2. Verify the SB2240 board revision and pin map: X switch PB6, extruder step/dir/enable PD0/PD1/PD2, heater PB13, PT1000 PA3, fans PA1/PA0, and TMC2240 SPI pins. The `AKSConfig` hotend file uses EBB pin names that do not match the SB2240 V1 map in `PrinterConfigs`.
-3. Verify Octopus X/Y TMC2240 chip selects PC4/PD11 and shared SPI PA5/PA7/PA6. The LDO-42STH48-2504AH motor rating is 2.5 A/phase, which is not a command to set Klipper run current to 2.5 A. Tune the draft 0.8 A setting for the drivers, cooling, and machine. Confirm the installed Z drivers are TMC2209 and the Bholonath motor current limit before changing 0.8 A.
+3. X/Y drivers were corrected to TMC2209 after owner confirmation and successful UART reads. MOTOR0/X uses PC4 and MOTOR1/Y uses PD11. SPI is not used for these two drivers. The LDO-42STH48-2504AH motor rating is 2.5 A/phase, which is not a command to set Klipper run current to 2.5 A. Tune the draft 0.8 A setting for the drivers, cooling, and machine. Confirm the installed Z drivers are TMC2209 and the Bholonath motor current limit before changing 0.8 A.
 4. The owner confirmed the bed sensor is `ATC Semitec 104GT-2`; check that it reads ambient temperature correctly before heating. Siboor's 350 mm Cartographer config and AKSConfig both assign Octopus PA3 (HE1) to the bed SSR control and PF3 (TB) to the bed sensor; verify the actual wires. An older note lists PA1 for the bed. Check SSR rating, mains wiring, grounding, and fuse.
 5. The owner confirmed the Omron D2F-01L X switch is plugged into SB2240 X STOP / STOP1. The SB2240 V1 map assigns this to PB6, matching the draft. The Omron SS-5GL Y switch connects to Octopus and is mapped to PG9 from AKSConfig/Siboor. Check polarity with `QUERY_ENDSTOPS`, then test each motor direction with small moves and confirm Z motor order before quad gantry leveling.
 6. Measure the Cartographer X/Y offsets. The file starts with 0 and 21 mm from AKSConfig. Complete scan calibration before using `G28 Z` or quad gantry leveling, then calibrate touch before testing the print macro. Check probe reach and clearance near the 340 mm Z limit. [Cartographer calibration](https://docs.cartographer3d.com/cartographer-probe/installation-and-setup/software-configuration/touch-calibration/)

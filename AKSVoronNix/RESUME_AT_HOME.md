@@ -1,5 +1,9 @@
 # Resume at home
 
+**Latest stop point:** Motor testing is paused for pulley attachment and belt work. Read [MOTOR_CHECK_RESUME.md](MOTOR_CHECK_RESUME.md) first. Z1's shaft turned without its pulley/belt; Z2 completed a separate slow test, but its physical direction is unconfirmed. No coordinated 20 mm move was sent. Maintenance mode was restored and ready.
+
+**Update, 30 December 2026** — The owner ordered EBB36 Gen 2 CAN. [MAINTENANCE_MODE.md](MAINTENANCE_MODE.md) supersedes the previous sensor stop point. The PT1000 now responds on Octopus T0/PF4 at about 23.7 °C, approximately 1092 ohms. Klipper is ready in Octopus-only monitoring mode, with damaged and pending toolhead MCUs, Cartographer, heaters and motors not loaded.
+
 Updated 29 December 2026. Start here before using the other commissioning notes.
 
 ## Current stop point

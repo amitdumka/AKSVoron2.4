@@ -1,5 +1,7 @@
 # AKS Voron host setup
 
+**Current host configuration** — The active [maintenance profile](MAINTENANCE_MODE.md) exposes read-only `hotend_t0` and `bed_monitor` temperatures. The screen template displays these sensors and hides unavailable toolhead controls. Printing and heater control are disabled until the replacement is commissioned.
+
 **Current stop point** — Read [RESUME_AT_HOME.md](RESUME_AT_HOME.md) before hardware work. The SB2240/SB0000 assembly is suspected damaged and must remain unpowered. The Pi display remains white with recurring undervoltage. Firmware and identity records below describe previously verified devices.
 
 These files assume Klipper, Moonraker, and KlipperScreen are installed on the same Raspberry Pi 3. A Mainsail or Fluidd browser interface can use the Pi's existing reverse proxy. Keep backups of the active config files, any saved Klipper calibration, and Moonraker database before merging.

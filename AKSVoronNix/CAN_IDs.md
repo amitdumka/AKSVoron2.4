@@ -1,5 +1,7 @@
 # CAN and USB identifiers
 
+**Active maintenance mode, 30 December 2026** — Only the Octopus entry is loaded through `config/mcu/octopus.cfg`. The historical `can.cfg` below is retained for the full-printer reference. The ordered EBB36 Gen 2 has no verified UUID and is disabled. See [MAINTENANCE_MODE.md](MAINTENANCE_MODE.md).
+
 **Current stop point** — Read [RESUME_AT_HOME.md](RESUME_AT_HOME.md) before hardware work. The SB2240/SB0000 assembly is suspected damaged and must remain unpowered. The Pi display remains white with recurring undervoltage. Firmware and identity records below describe previously verified devices.
 
 Verified on the live printer on 29 December 2026. All application MCUs use `can0` at 1,000,000 bit/s. The Octopus connects to the Pi by USB and provides the CAN bridge.

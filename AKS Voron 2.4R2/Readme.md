@@ -1,5 +1,7 @@
 # AKS Voron 2.4
 
+**30 December 2026 update** — [Octopus-only maintenance](../AKSVoronNix/MAINTENANCE_MODE.md) is active. The hotend PT1000 on T0/PF4 reads about 23.7 °C. The bed sensor reads about 24.2 °C. Heaters, motors and burnt/pending toolhead boards are disabled. EBB36 Gen 2 CAN has been ordered.
+
 **Resume from [the current handoff](../AKSVoronNix/RESUME_AT_HOME.md).** Keep the suspect SB2240/SB0000 boards unpowered. The physical Pi display is still white and power/display diagnosis remains pending. The configuration below records the earlier commissioning state.
 
 Custom Voron 2.4 R2, 350 mm X/Y with a 340 mm Z software limit selected from Siboor's 350 mm configuration, using parts from several vendors. The Siboor Voron 2.4 August release is a reference for the build; the installed parts and wiring below define this printer. The new Klipper configuration is in [`../AKSVoronNix`](../AKSVoronNix/SETUP.md).
@@ -12,7 +14,7 @@ Custom Voron 2.4 R2, 350 mm X/Y with a 340 mm Z software limit selected from Sib
 
 | Position | Installed part | Configuration note |
 | --- | --- | --- |
-| A and B | [LDO NEMA 17 LDO-42STH48-2504AH](https://dc3d.in/shop/voron-v2-4-parts/ldo-nema-17-stepper-motor-ldo-42sth48-2504ah/) | 1.8° step angle, 200 full steps/revolution, 2.5 A/phase motor rating. X/Y use TMC2240 drivers. Confirm motor wiring and tune driver current on the machine. |
+| A and B | [LDO NEMA 17 LDO-42STH48-2504AH](https://dc3d.in/shop/voron-v2-4-parts/ldo-nema-17-stepper-motor-ldo-42sth48-2504ah/) | 1.8° step angle, 200 full steps/revolution, 2.5 A/phase motor rating. X/Y use TMC2209 UART drivers, verified on 30 December 2026. Confirm motor wiring and tune driver current on the machine. |
 | Z0, Z1, Z2, Z3 | Bholonath stepper motors, Pune, India | Four motor Voron 2.4 gantry. Exact model, rated current, and pulley sizes need checking. Existing AKSConfig uses 80:16 gearing. |
 
 ### Endstops
